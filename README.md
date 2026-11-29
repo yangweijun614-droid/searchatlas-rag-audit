@@ -1,4 +1,35 @@
-# SearchAtlas
+# SearchAtlas RAG Audit
+
+面向中文知识库问答的离线审计工具。读取 Agent 已记录的检索轨迹，生成
+SearchAtlas 兼容的证据图，并逐题检查预期条款有没有被召回、有没有被引用、
+所引文字能否追溯到检索原文。
+
+## 快速体验
+
+需要 Python 3.10 或更高版本。安装完成后，轨迹审计和证据图评估无需联网或 API Key。
+
+```sh
+python -m pip install -e .
+python -m searchatlas.rag_audit --input examples/chinese_rag_traces.json --output local-output/chinese-rag
+python -m searchatlas.evaluation diagnostics --input local-output/chinese-rag/graphs.json --output local-output/chinese-rag/diagnostics.json
+python -m unittest discover -s tests -v
+```
+
+`report.json` 包含汇总和逐题诊断，`graphs.json` 保存可供上游评估器读取的证据图。
+随仓库提供六条虚构轨迹，分别覆盖单次检索与改写检索、引用遗漏、引文不符、
+未知引用和正确拒答。示例中同一差旅问题的单次检索只找到两个预期条款中的一个，
+补查后找齐两个条款。这组数据用于展示诊断行为。
+
+[输入协议与读数说明](docs/rag-audit.md) · [上游仓库](https://github.com/DukeNLP/SearchAtlas)
+
+本项目基于 DukeNLP/SearchAtlas 的
+[`c7fca1b`](https://github.com/DukeNLP/SearchAtlas/tree/c7fca1bba1ce6ee23552c74ab47e77b883ebf491)
+开发，沿用 [Apache-2.0](LICENSE) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。
+中文轨迹审计命令、中文用例和相应测试是本项目新增部分。原作者和论文见下文。
+
+---
+
+# SearchAtlas 上游项目说明
 
 Code for [SearchAtlas: Analyzing Agentic Search Strategies via Evidential Query Graphs](https://arxiv.org/abs/2609.10901),
 accepted to **Findings of EMNLP 2026**.

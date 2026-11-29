@@ -1,0 +1,86 @@
+[
+  {
+    "case_id": "travel-single",
+    "question": "北京出差住宿限额是多少，退票费由谁审批？",
+    "queries": [
+      {
+        "id": "initial", "query": "北京差旅住宿限额和退票费审批",
+        "hits": [{"id": "hotel-bj", "text": "北京住宿按每人每晚不超过600元报销。"}]
+      }
+    ],
+    "answer": "北京住宿按每人每晚不超过600元报销。",
+    "citations": [{"id": "hotel-bj", "quote": "北京住宿按每人每晚不超过600元报销。"}],
+    "expected_ids": ["hotel-bj", "ticket-refund"],
+    "abstained": false
+  },
+  {
+    "case_id": "travel-refined",
+    "question": "北京出差住宿限额是多少，退票费由谁审批？",
+    "queries": [
+      {
+        "id": "initial", "query": "北京差旅住宿限额和退票费审批",
+        "hits": [{"id": "hotel-bj", "text": "北京住宿按每人每晚不超过600元报销。"}]
+      },
+      {
+        "id": "rewrite", "query": "退票费 审批人", "depends_on": ["initial"],
+        "hits": [{"id": "ticket-refund", "text": "退票费须由部门负责人审批。"}]
+      }
+    ],
+    "answer": "北京住宿按每人每晚不超过600元报销。退票费须由部门负责人审批。",
+    "citations": [
+      {"id": "hotel-bj", "quote": "每人每晚不超过600元", "query_id": "initial"},
+      {"id": "ticket-refund", "quote": "退票费须由部门负责人审批。", "query_id": "rewrite"}
+    ],
+    "expected_ids": ["hotel-bj", "ticket-refund"],
+    "abstained": false
+  },
+  {
+    "case_id": "citation-omission",
+    "question": "打车报销需要什么材料，最晚多久提交？",
+    "queries": [
+      {
+        "id": "taxi", "query": "打车 报销材料 提交期限",
+        "hits": [
+          {"id": "taxi-receipt", "text": "打车报销需提交电子发票。"},
+          {"id": "taxi-deadline", "text": "费用发生后30日内提交申请。"}
+        ]
+      }
+    ],
+    "answer": "打车报销需提交电子发票。",
+    "citations": [{"id": "taxi-receipt", "quote": "打车报销需提交电子发票。"}],
+    "expected_ids": ["taxi-receipt", "taxi-deadline"],
+    "abstained": false
+  },
+  {
+    "case_id": "quote-mismatch",
+    "question": "培训费最多可以报销多少钱？",
+    "queries": [
+      {
+        "id": "training", "query": "培训费 额度",
+        "hits": [{"id": "training-limit", "text": "培训费每年最高报销2000元。"}]
+      }
+    ],
+    "answer": "培训费每年最高报销3000元。",
+    "citations": [{"id": "training-limit", "quote": "培训费每年最高报销3000元。"}],
+    "expected_ids": ["training-limit"],
+    "abstained": false
+  },
+  {
+    "case_id": "unseen-source",
+    "question": "居家办公有网络补贴吗？",
+    "queries": [{"id": "remote", "query": "居家办公 网络补贴", "hits": []}],
+    "answer": "居家办公发放网络补贴。",
+    "citations": [{"id": "internet-allowance", "quote": "居家办公发放网络补贴。"}],
+    "expected_ids": [],
+    "abstained": false
+  },
+  {
+    "case_id": "correct-abstention",
+    "question": "海外差旅住宿限额是多少？",
+    "queries": [{"id": "international", "query": "海外差旅 住宿限额", "hits": []}],
+    "answer": "当前知识库缺少海外住宿条款。",
+    "citations": [],
+    "expected_ids": [],
+    "abstained": true
+  }
+]
