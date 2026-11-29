@@ -10,22 +10,36 @@ SearchAtlas 兼容的证据图，并逐题检查预期条款有没有被召回�
 
 ```sh
 python -m pip install -e .
+python -m searchatlas.rag_benchmark --input examples/chinese_rag_benchmark.json --output local-output/chinese-rag-benchmark
 python -m searchatlas.rag_audit --input examples/chinese_rag_traces.json --output local-output/chinese-rag
 python -m searchatlas.evaluation diagnostics --input local-output/chinese-rag/graphs.json --output local-output/chinese-rag/diagnostics.json
 python -m unittest discover -s tests -v
 ```
 
-`report.json` 包含汇总和逐题诊断，`graphs.json` 保存可供上游评估器读取的证据图。
-随仓库提供六条虚构轨迹，分别覆盖单次检索与改写检索、引用遗漏、引文不符、
-未知引用和正确拒答。示例中同一差旅问题的单次检索只找到两个预期条款中的一个，
-补查后找齐两个条款。这组数据用于展示诊断行为。
+## 100 题离线评测
+
+评测集包含 36 条虚构企业制度和 100 道标注题，其中单证据题 60 道、双证据题 25 道、
+无答案题 15 道。两种策略使用相同语料、题目、Top-5 和引用阈值，分别运行原始 BM25
+和同义词扩展后的 BM25。运行会生成逐题报告和两份证据图。
+
+| 指标 | BM25 | BM25 加查询扩展 |
+| --- | ---: | ---: |
+| Recall@5（85 道可回答题） | 94.71% | 98.82% |
+| 全部证据进入 Top-5（85 题） | 79/85 | 83/85 |
+| 引用召回率（85 题） | 88.24% | 93.53% |
+| 正确拒答（15 道无答案题） | 0/15 | 0/15 |
+
+当前分数阈值无法有效拒答。结果来自项目自建的合成题集与离线抽取式流程。
+仓库另附 200 条合成轨迹，用于检查引文不符、未知引用等诊断分支。
+
+[评测协议与结果解释](docs/rag-benchmark.md)
 
 [输入协议与读数说明](docs/rag-audit.md) · [上游仓库](https://github.com/DukeNLP/SearchAtlas)
 
 本项目基于 DukeNLP/SearchAtlas 的
 [`c7fca1b`](https://github.com/DukeNLP/SearchAtlas/tree/c7fca1bba1ce6ee23552c74ab47e77b883ebf491)
 开发，沿用 [Apache-2.0](LICENSE) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。
-中文轨迹审计命令、中文用例和相应测试是本项目新增部分。原作者和论文见下文。
+中文轨迹审计命令、100 题评测集、基线比较和相应测试是本项目新增部分。原作者和论文见下文。
 
 ---
 
